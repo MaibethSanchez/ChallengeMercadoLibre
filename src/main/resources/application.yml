@@ -1,0 +1,90 @@
+server:
+  port: 8081
+  compression:
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/plain
+    min-response-size: 1024
+
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  # Five independent DataSource definitions (each bound to a @Configuration class)
+  datasource:
+    products:
+      url: jdbc:sqlite:./data/products.db
+      driver-class-name: org.sqlite.JDBC
+      hikari:
+        maximum-pool-size: 5
+        connection-timeout: 30000
+    pricing:
+      url: jdbc:sqlite:./data/pricing.db
+      driver-class-name: org.sqlite.JDBC
+      hikari:
+        maximum-pool-size: 5
+        connection-timeout: 30000
+    sellers:
+      url: jdbc:sqlite:./data/sellers.db
+      driver-class-name: org.sqlite.JDBC
+      hikari:
+        maximum-pool-size: 5
+        connection-timeout: 30000
+    shipping:
+      url: jdbc:sqlite:./data/shipping.db
+      driver-class-name: org.sqlite.JDBC
+      hikari:
+        maximum-pool-size: 5
+        connection-timeout: 30000
+    reviews:
+      url: jdbc:sqlite:./data/reviews.db
+      driver-class-name: org.sqlite.JDBC
+      hikari:
+        maximum-pool-size: 5
+        connection-timeout: 30000
+
+  cache:
+    type: caffeine
+    caffeine:
+      spec: maximumSize=1000
+    cache-names:
+      - item-detail
+      - item-reviews
+
+jwt:
+  secret: ${JWT_SECRET}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: alpha
+  api-docs:
+    path: /v3/api-docs
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      shippingService:
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+      reviewService:
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+      sellerService:
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+
+logging:
+  level:
+    com.mercadolibre.bff: INFO
+    org.hibernate.SQL: WARN

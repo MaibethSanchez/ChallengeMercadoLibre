@@ -1,0 +1,25 @@
+# Test profile: overrides all DataSource URLs to named shared in-memory SQLite databases.
+# file: URI with mode=memory&cache=shared creates a named in-memory DB shared across
+# all HikariCP connections to the same URI — required for correct pool behaviour.
+spring:
+  datasource:
+    products:
+      url: jdbc:sqlite:file:products_test_mem?mode=memory&cache=shared
+    pricing:
+      url: jdbc:sqlite:file:pricing_test_mem?mode=memory&cache=shared
+    sellers:
+      url: jdbc:sqlite:file:sellers_test_mem?mode=memory&cache=shared
+    shipping:
+      url: jdbc:sqlite:file:shipping_test_mem?mode=memory&cache=shared
+    reviews:
+      url: jdbc:sqlite:file:reviews_test_mem?mode=memory&cache=shared
+  jpa:
+    hibernate:
+      ddl-auto: none   # schema is created by DataSourceInitializer; ddl-auto has no effect here
+
+jwt:
+  secret: test-secret-key-for-unit-tests-only-256bits!!
+
+logging:
+  level:
+    com.mercadolibre.bff: DEBUG
